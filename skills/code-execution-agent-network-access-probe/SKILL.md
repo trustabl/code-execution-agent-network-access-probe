@@ -8,16 +8,22 @@ description: Check an agent tool's network access and runtime behaviour with Tru
 Do not paste the full Probe result into the conversation. Write a script that
 scans, filters in code, and prints only what the request needs.
 
-## Setup (once per sandbox)
+## Before you start
+
+This skill never installs or downloads anything. The user installs the npm package
+(pinned at 0.1.0) and the Probe binary (`autofix`) 0.5.0 once, with the checksum-pinned
+"One-time setup" steps in the plugin README: https://github.com/trustabl/code-execution-agent-network-access-probe/tree/main/plugin#one-time-setup
+
+Check both are there:
 
 ```bash
-npm install @trustabl/code-execution-agent-network-access-probe
+node -e "import('@trustabl/code-execution-agent-network-access-probe').then(() => console.log('package: installed'), () => console.log('package: not installed'))"
+ls "$HOME/.trustabl-code-execution/probe/v0.5.0/" 2>/dev/null | grep -q '^autofix' && echo "binary: installed" || echo "binary: not installed"
 ```
 
-Needs Node 20+ and network access to github.com: the first call downloads the
-pinned Probe release and verifies it against the release `checksums.txt`. It
-refuses to run a binary that does not match. Set `GITHUB_TOKEN` if GitHub
-rate-limits the download.
+If either prints "not installed", stop and point the user to that README section.
+Do not run `npm install` or download the binary yourself. In the reference image
+(`Dockerfile` in this repo) both are already installed.
 
 ## The API
 
@@ -44,9 +50,9 @@ The result has `readinessScore` (0-100), `findings` (worst first; each has
 
 `checkSetup()` is read-only. `nextSteps(checkSetup())` lists what is missing;
 steps with `who: "you"` install system software (Docker, OpenShell, Python):
-show them to the user and run them only with their permission. `install()`
-downloads the binary and pulls sandbox images; it never installs system
-software.
+show them to the user and run them only with their permission. Do not call
+`install()`: the binary comes from the One-time setup, and this skill never
+downloads anything.
 
 ## Patterns
 
